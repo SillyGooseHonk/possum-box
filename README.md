@@ -127,6 +127,7 @@ POSSUM BOX is an independent project. It is **not affiliated with or endorsed by
 
 ## Credits
 
+- **POSSUM BOX** was designed by **SillyGooseHonk**, with help from **Grok Bot**, an AI assistant, on the schematic, PCB layout, fan-controller firmware, panel art files, and documentation.
 - **Biscuit Node** firmware and the Biscuit ecosystem: Hedge (CodeHedge), https://github.com/CodeHedge (see above).
 - Critter art (skunk, panda, raccoon, possum family) and the POSSUM BOX design: original artwork for this project.
 - "POSSUM BOX" panel lettering: **Russo One** by Jovanny Lemonad, SIL Open Font License 1.1 (`licenses/OFL-1.1-RussoOne.txt`). The lettering is converted to outlines.
