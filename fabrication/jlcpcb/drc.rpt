@@ -1,0 +1,26 @@
+** Drc report for xiao-c5-wardriver-carrier-revE.kicad_pcb **
+** Created on 2026-12-01T21:49:23+0000 **
+
+** Found 4 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(197.8000 mm, 220.3000 mm): Segment on Edge.Cuts
+    @(187.4000 mm, 219.1500 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(197.8000 mm, 220.3000 mm): Segment on Edge.Cuts
+    @(196.8000 mm, 219.1500 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(197.8000 mm, 220.3000 mm): Segment on Edge.Cuts
+    @(178.7300 mm, 219.7900 mm): Segment of SW1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(197.8000 mm, 220.3000 mm): Segment on Edge.Cuts
+    @(181.1800 mm, 219.7800 mm): Segment of SW1 on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

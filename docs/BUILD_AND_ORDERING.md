@@ -1,0 +1,107 @@
+# POSSUM BOX Rev E: build and ordering notes
+
+These notes summarize the build and ordering information for Rev E. **Rev E boards arrive December 14, 2026 and have not been tested yet.**
+
+## 1. Board
+
+- 4 layers, 1.6 mm. Overall 99.5 x 122.1 mm: the main body is 99.5 x 118.5 mm, plus a 1.8 mm front tab (LEDs, switch, USB-C) and two 1.8 mm rear locating tabs.
+- Stack-up: L1 (F.Cu) signals, power islands and GND pour; L2 (In1) GND plane; L3 (In2) +5V plane; L4 (B.Cu) signals and GND pour.
+- Minimum track and space 0.2 mm. Minimum drill 0.3 mm (vias).
+- ERC: 0 errors, 0 warnings. DRC: 0 errors, 0 unconnected. There are 4 known `silk_edge_clearance` warnings where the stock J1 (USB-C) and SW1 footprints draw silk past the front-tab edge. The fab clips that silk.
+
+## 2. JLCPCB PCBA
+
+Upload these files:
+
+| What | File |
+|---|---|
+| Gerbers + drill | `fabrication/jlcpcb/xiao-c5-wardriver-carrier-revE_gerbers.zip` |
+| BOM | `fabrication/jlcpcb/xiao-c5-wardriver-carrier-revE_JLCPCB_BOM.csv` |
+| CPL | `fabrication/jlcpcb/xiao-c5-wardriver-carrier-revE_JLCPCB_CPL.csv` |
+
+The zip holds 14 files: 4 copper layers, mask, paste, silk, Edge.Cuts, separate PTH and NPTH Excellon drills, and a job file.
+
+**Origin:** Gerbers, drill and CPL share the drill/aux origin at the board outline's lower-left, with Y up, in mm. The outline spans X 0-99.5, Y 0-122.1, and all CPL coordinates are positive.
+
+**Layers:** in the JLC viewer, map `.gtl` to L1, `.g1` (In1) to L2, `.g2` (In2) to L3 and `.gbl` to L4. The KiCad job file labels In1 as "L5" and In2 as "L7" because those are KiCad's internal layer numbers. Ignore those labels.
+
+**Finish:** the board file doesn't specify a finish or mask color. Lead-free HASL or ENIG, with green mask and white silk, are typical choices.
+
+**BOM/CPL contents:** 105 placements, 47 unique LCSC parts, all on Top. The six XIAO modules are excluded, and so are H1-H4 (M3 bench holes) and JP1 (bridged solder jumper).
+
+**CPL corrections** (KiCad origin to EasyEDA/JLC origin), applied by `scripts/make_jlc.py`:
+
+| Part | LCSC | Correction |
+|---|---|---|
+| 1x7 XIAO sockets | C22438157 | center (0, 7.62), rot 270 |
+| USB-C | C165948 | center (0, -1.40), rot 0 |
+| JST-XH J2 | C157931 | center (1.25, 0), rot 180 |
+| Fan headers J4/J5 | C240840 | center (3.81, 0), rot 180 |
+
+A pad-for-pad audit against each part's EasyEDA footprint also set these rotations: J3 to 180, J6 to 270, U4 and U5 to 270, Q1/Q2 to 180, and C9 to 180.
+
+**Through-hole parts (18 per board):**
+- J2 JST-XH
+- SW1
+- J11-J22 (12 sockets)
+- J3 JST-PH
+- J4, J5 fan headers
+- J6
+
+Choose through-hole assembly, or leave these parts off and solder them yourself. If the fab assembles them, ask for leads trimmed to 1.5 mm or less, because the battery sits under the PCB. J1 (USB-C) is a mid-mount SMT part.
+
+**Check in the placement preview:**
+1. The 12 sockets are centered on their rows, with pin 1 matching the silk.
+2. J2 faces the battery slot. Pin 1 = BAT+, pin 2 = BAT-.
+3. J1 overhangs the front tab as designed, and the SW1 actuator faces out.
+4. Pin 1 of J3, J4/J5 and J6 matches the silk. J4/J5: 1 GND, 2 +5V, 3 TACH, 4 PWM. J6: 1 GND, 2 SWIO, 3 +5V.
+5. The orientations of U1, U2, U3, U4, U5 and Q1/Q2.
+6. The side-view LEDs D7-D12 face the front edge.
+7. The polarity of D1-D6 (SS34) and C9.
+8. The XIAOs, H1-H4 and JP1 are not in the BOM.
+
+## 3. First power-up checks
+
+- **C9** (100 uF electrolytic): the stripe is the negative side and must face the **right board edge**, opposite the `+` silk.
+- **LEDs:** check the polarity of D7-D12. The red PWR LED should light as soon as the board is switched on.
+- **Battery polarity:** J2 pin 1 = BAT+ and pin 2 = BAT-, for a stock JST XHP-2 plug with the red wire on +. **Check with a meter before plugging the battery in.**
+- **JP1** is bridged and stands in for a 10k pack NTC. Cut JP1 if you connect a pack NTC to J3.
+- **Fans:** with the CH32V003 still blank, a fan should run at 100 %. Then flash it (see the [fan flashing guide](FAN_FLASHING_GUIDE.md)).
+
+## 4. Enclosure and end panels
+
+- **Case:** Hammond **1455N1201BK**, black extruded aluminium, 120 x 103 x 53 mm, with slots for a 100 mm wide PCB. The PCB is intended for the 9th slot from the top (4th from the bottom). The floor-to-PCB height is assumed to be about 13.5 mm from the drawing and should be checked on a real case.
+- **Panels:** 5052 aluminium, 103.12 x 53.09 x 1.5 mm, black anodized. Coordinates are in mm from the lower-left corner, viewed from the outside.
+  - Four corner holes: 4.19 mm through, with an 82 degree x 5.84 mm countersink on the **outside face only**. 90 degrees is acceptable. If countersinks aren't possible, use plain holes.
+  - Anodize black first, then laser-mark, so the etch comes out bright silver on black. Cut the countersinks before anodizing.
+- **Front panel:**
+  - Fan guard: 19 mm hub, annular opening out to 38 mm, 4 spokes. Four 3.4 mm fan screw holes.
+  - Six 2.5 mm LED holes, a switch slot and a USB-C opening.
+  - Laser etch: the possum family (etch v9), 47.00 x 27.36 mm with its lower-left at (47.75, 23.73), plus "POSSUM BOX" in Russo One below the LEDs.
+- **Rear panel:** six 6.5 mm RP-SMA holes in one row at 16 mm pitch, two bands of exhaust slots, and 12 battery-level exhaust slots. Seen from outside, left to right, the antennas are ANT 3, 6, 2, 5, 1, 4.
+
+Panel files in `fabrication/panels/`:
+
+| File | Use |
+|---|---|
+| `front_panel_laser_mark_outline_only_with_text_B_russo_one.dxf` | Front laser mark. Closed outlines on layer LASER_MARK (65 critter + 14 text contours), filled even-odd. Layer OUTLINE is reference only and must **not** be engraved. |
+| `front_panel_filled_preview_B_russo_one.pdf` | Shows the intended filled laser-mark result. |
+| `front_panel_cut_mm.dxf` | Front panel cuts (OUTLINE + CUT layers). |
+| `rear_panel_cut_mm.dxf` | Rear panel cuts (OUTLINE + CUT layers). |
+| `front_panel.step`, `rear_panel.step` | 3D panel models with outside-face countersinks. The etch is not included. |
+| `front_panel.pdf`, `rear_panel.pdf` | Dimensioned panel drawings with feature tables. |
+
+## 5. Fan controller firmware
+
+`firmware/fanctl/` holds the CH32V003 firmware, built with [ch32fun](https://github.com/cnlohr/ch32fun). See `firmware/fanctl/BUILD.md`.
+
+- A blank or reset chip runs the fans at 100 %.
+- At boot, the fans run at 100 % for 3 s while the bar LEDs chase.
+- Below 30 °C the fan is off. From 30 to 50 °C it ramps from 25 % to 80 %, and from 50 to 55 °C from 80 % to 100 %. At 55 °C and above it runs at 100 %.
+- If a fan stalls, or the NTC is open or shorted, the fans go to 100 % and the bar shows a fault pattern.
+
+## 6. Scripts
+
+`scripts/` holds the Python scripts used to generate the schematic and board, trace and place the art, draw the panels, and make the JLCPCB BOM/CPL.
+- In this copy, the hard-coded project paths were changed to paths relative to the repository.
+- Several scripts expect intermediate folders that are not included here, such as `build/`, the earlier `art/v*` folders and the EasyEDA audit cache. They are included for reference.

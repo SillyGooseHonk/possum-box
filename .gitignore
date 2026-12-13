@@ -1,0 +1,36 @@
+# KiCad
+*.kicad_prl
+*.kicad_pro-bak
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*-backups/
+_autosave-*
+*.bak
+*.bck
+*.kicad_pcb.lck
+*.kicad_sch.lck
+~*.lck
+fp-info-cache
+*.000
+*.net
+*-save.pro
+*-save.kicad_pcb
+#auto_saved_files#
+*.dsn
+*.ses
+
+# Build / generated intermediates
+build/
+*.elf
+*.map
+readback.bin
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~

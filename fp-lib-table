@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "revE")(type "KiCad")(uri "${KIPRJMOD}/lib/revE.pretty")(options "")(descr "Project-local footprints (rev D carrier parts + LCSC/EasyEDA imports via easyeda2kicad)"))
+)
