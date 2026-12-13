@@ -114,6 +114,8 @@ This repository has **no firmware for the XIAO ESP32-C5 modules**, and no Biscui
 
 Hedge's **Biscuit** project inspired this build. POSSUM BOX is built to run as a **node cluster with Biscuit Node firmware**. In that setup, a **Biscuit Pro or Ultra running in Manager mode** coordinates the nodes and sends their results to the **Biscuit Manager app**.
 
+> **You need an official Biscuit device to act as the Manager.** Only a Biscuit Pro or Biscuit Ultra can run Manager mode. The six XIAO ESP32-C5 modules in POSSUM BOX can only be Biscuit Nodes, and none of them can manage the others, so a POSSUM BOX on its own can't run a Biscuit node cluster.
+
 The biscuit that the mama possum is eating in the etched front-panel art is an **original drawing made for POSSUM BOX**, as a nod and thank-you to Hedge and Biscuit. It is not Hedge's logo or artwork.
 
 - Biscuit Node, the Biscuit Manager, and the Biscuit Manager app are by **Hedge (CodeHedge)**: https://github.com/CodeHedge
