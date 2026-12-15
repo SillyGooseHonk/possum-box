@@ -87,7 +87,7 @@ The first JLCCNC batch of these panels came back with **square corners** (the fi
 
 1. **Say it in words** in the order notes / upload comment, and again in any email: "4 corner holes dia 4.19 with 82 deg x dia 5.84 countersink on the OUTSIDE (laser-marked) face only. Inside face: plain holes. All four outline corners R4.0 mm."
 2. **Rounded corners:** use the DXF/STEP from this repo (R4.0 already in OUTLINE). Check the fab's drawing shows rounded corners before approving.
-3. **Cut-entry face:** ask, if they can, to cut from the INSIDE face so the cleaner exit edge ends up on the outside face. (On the first batch the slightly rougher cut-entry edge was on the outside face.) This is a request, not a guarantee.
+3. **Cut-entry face:** ask, if they can, to cut and machine from the OUTSIDE (etched, countersunk) face, so any exit burr or dross ends up on the hidden inside face. (On the first batch the cut entered from the inside, leaving the slightly rougher exit edge on the outside face.) This is a request, not a guarantee.
 4. **Design confirmation:** when the fab sends its confirmation drawing or 3D preview, check three things before approving: (a) the corners are rounded, (b) the countersinks are on the same face as the etch, as seen from outside, (c) viewed from outside, the rear panel has the short bottom row of battery slots on the LEFT (ANT 3, 6, 2, 5, 1, 4 left to right). If you cannot tell from their preview, ask them to confirm in writing.
 5. **Anodize and etch:** anodize black first, cut the countersinks before anodizing, then laser-mark the etch on the outside face only.
 6. **When the parts arrive:** hold a stock Hammond panel next to yours (countersinks on its outside face, rounded corners) and compare.
