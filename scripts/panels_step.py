@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 SillyGooseHonk (POSSUM BOX)
 # Build clean (no art) STEP models of the front/rear end plates from the panel DXFs.
-# CadQuery solids, 1.5 mm 5052 aluminium, with 82° countersinks on the OUTSIDE face.
+# CadQuery solids, 1.5 mm 5052 aluminium, R4 corners, 82° countersinks on the OUTSIDE face.
 #
-# Coordinate system (matches the DXF outside-face view):
-#   origin = lower-left corner of the outside face
-#   +X right, +Y up, +Z into the enclosure (inside)
-#   Z = 0 is the OUTSIDE face; Z = 1.5 is the INSIDE face
+# Coordinate system (right-handed; the default CAD TOP view (looking down -Z) IS the outside face view, same as the DXF):
+#   origin = lower-left corner, +X right, +Y up, +Z points OUT of the enclosure (toward the viewer)
+#   Z = 1.5 is the OUTSIDE (etched, countersunk) face = the face you see from the top;  Z = 0 is the INSIDE face
+#   (Rev E and earlier had this flipped: outside = Z0, which mirrored the part and left the countersinks
+#    on the face hidden from the DXF-style top view; JLCCNC cut them on the wrong side.)
 #
 # Requires CadQuery (build/cq-venv):
 #   build/cq-venv/bin/python scripts/panels_step.py
@@ -37,6 +38,7 @@ SRC = os.path.abspath(os.path.join(ROOT, "..", "outputs", "panels"))
 
 # Hammond 1455N1201 end plate
 PW, PH, THICK = 103.12, 53.09, 1.5
+CORNER_R = 4.0           # mm, Hammond end-plate corner radius (measured from Hammond's drawing, see docs/BUILD_AND_ORDERING.md)
 CSK_THRU = 4.19          # through-hole diameter, mm
 CSK_HEAD = 5.84          # countersink diameter at the outside face, mm
 CSK_ANGLE = 82.0         # included angle, degrees
@@ -109,6 +111,12 @@ def load_wires(dxf_path):
             f"outline size {bb.xmax - bb.xmin:.4f} x {bb.ymax - bb.ymin:.4f}, "
             f"expected {PW} x {PH}"
         )
+    n_arc = sum(1 for e in outline.Edges() if e.geomType() == 'CIRCLE')
+    if n_arc != 4:
+        raise SystemExit(f'{dxf_path}: outline has {n_arc} arc edges, expected 4 R{CORNER_R} corners')
+    for e in outline.Edges():
+        if e.geomType() == 'CIRCLE' and abs(e.radius() - CORNER_R) > 1e-3:
+            raise SystemExit(f'{dxf_path}: corner radius {e.radius():.4f} != {CORNER_R}')
     return outline, cutouts
 
 
@@ -123,13 +131,13 @@ def build_panel(outline, cutouts, csk_xy):
         solid = solid.cut(cutter)
     vol_before_csk = solid.Volume()
     for x, y in csk_xy:
-        # Cone opens at Z=0 (outside) and tapers toward +Z (inside).
-        # A short cap below Z=0 keeps the outside face cut cleanly.
+        # Cone opens at Z=THICK (OUTSIDE face) and tapers toward -Z (inside).
+        # A short cap above Z=THICK keeps the outside face cut cleanly.
         cone = cq.Solid.makeCone(
-            CSK_HEAD / 2.0, 0.0, APEX_Z, cq.Vector(x, y, 0), cq.Vector(0, 0, 1)
+            CSK_HEAD / 2.0, 0.0, APEX_Z, cq.Vector(x, y, THICK), cq.Vector(0, 0, -1)
         )
         cap = cq.Solid.makeCylinder(
-            CSK_HEAD / 2.0, 1.0, cq.Vector(x, y, -1.0), cq.Vector(0, 0, 1)
+            CSK_HEAD / 2.0, 1.0, cq.Vector(x, y, THICK), cq.Vector(0, 0, 1)
         )
         solid = solid.cut(cone).cut(cap)
     return solid, vol_before_csk
@@ -167,8 +175,8 @@ def verify(side, solid, cutouts, csk_xy, vol_before_csk):
     if n_cut != n_exp:
         errors.append(f"DXF cutouts {n_cut}, expected {n_exp}")
 
-    face_out = _planar_face(solid, 0.0, -1.0)
-    face_in = _planar_face(solid, THICK, 1.0)
+    face_out = _planar_face(solid, THICK, 1.0)
+    face_in = _planar_face(solid, 0.0, -1.0)
     if face_out is None or face_in is None:
         errors.append("could not find planar outside/inside faces")
         n_out = n_in = None
@@ -205,28 +213,29 @@ def verify(side, solid, cutouts, csk_xy, vol_before_csk):
     r_seat = CSK_HEAD / 2.0 + 0.08   # clearly in metal on the outside face
     r_thru_in = CSK_THRU / 2.0 - 0.10
     r_thru_out = CSK_THRU / 2.0 + 0.10
-    z_face = 0.05
-    z_thru = THICK - 0.25
-    # Radius of the cone at z_face: R - z * tan(41°)
-    r_cone_at_face = CSK_HEAD / 2.0 - z_face * math.tan(HALF)
+    z_face = THICK - 0.05          # just below the OUTSIDE face (Z = THICK)
+    z_thru = 0.25                  # near the INSIDE face (Z = 0)
+    # Radius of the cone 0.05 mm below the outside face: R - 0.05 * tan(41°)
+    r_cone_at_face = CSK_HEAD / 2.0 - 0.05 * math.tan(HALF)
     for (x, y) in csk_xy:
         samples = [
-            (f"air above outside ({x},{y})", (x, y, -0.2), False),
+            (f"air above outside ({x},{y})", (x, y, THICK + 0.2), False),
             (f"csk axis z={z_face}", (x, y, z_face), False),
             (f"inside cone r={r_open:.2f} z={z_face}", (x + r_open, y, z_face), False),
             (f"metal outside cone r={r_seat:.2f} z={z_face}", (x + r_seat, y, z_face), True),
             (f"thru hole r={r_thru_in:.2f} z={z_thru}", (x + r_thru_in, y, z_thru), False),
             (f"metal beside thru r={r_thru_out:.2f} z={z_thru}", (x + r_thru_out, y, z_thru), True),
-            (f"inside-face hole r=0 z={THICK-0.05}", (x, y, THICK - 0.05), False),
-            (f"inside-face metal r={r_thru_out:.2f}", (x + r_thru_out, y, THICK - 0.05), True),
+            (f"inside-face hole r=0 z=0.05", (x, y, 0.05), False),
+            (f"inside-face metal r={r_thru_out:.2f}", (x + r_thru_out, y, 0.05), True),
+            (f"INSIDE face has NO countersink: metal at r={CSK_THRU/2+0.30:.2f} z=0.05", (x + CSK_THRU / 2.0 + 0.30, y, 0.05), True),
             (
                 f"cone end r={CSK_THRU/2-0.10:.2f} z={CONE_DEPTH:.3f}",
-                (x + CSK_THRU / 2.0 - 0.10, y, CONE_DEPTH),
+                (x + CSK_THRU / 2.0 - 0.10, y, THICK - CONE_DEPTH),
                 False,
             ),
             (
                 f"cone end r={CSK_THRU/2+0.10:.2f} z={CONE_DEPTH:.3f}",
-                (x + CSK_THRU / 2.0 + 0.10, y, CONE_DEPTH),
+                (x + CSK_THRU / 2.0 + 0.10, y, THICK - CONE_DEPTH),
                 True,
             ),
         ]
@@ -261,7 +270,7 @@ def render(side, solid, outline, cutouts, csk_xy, png_path):
     fig = plt.figure(figsize=(12.4, 8.4), facecolor="white")
     fig.suptitle(
         f"{side.upper()} end plate  —  Hammond 1455N1201  —  5052 Al  {PW:.2f} × {PH:.2f} × {THICK} mm\n"
-        f"82° × Ø{CSK_HEAD} countersinks on the OUTSIDE face (4×), through-hole Ø{CSK_THRU}   ·   DRAFT",
+        f"R{CORNER_R:g} corners   ·   82° × Ø{CSK_HEAD} countersinks on the OUTSIDE (etched) face, as viewed from outside (4×), through-hole Ø{CSK_THRU}",
         fontsize=11,
         fontweight="bold",
         y=0.98,
@@ -279,7 +288,7 @@ def render(side, solid, outline, cutouts, csk_xy, png_path):
     ax.set_xlim(-6, PW + 6)
     ax.set_ylim(-6, PH + 5)
     ax.axis("off")
-    ax.set_title("Outside face (Z = 0)  ·  green rings = Ø5.84 × 82° countersink", fontsize=9, pad=2)
+    ax.set_title("OUTSIDE face as seen from outside (CAD top view, +Z = out)  ·  green rings = Ø5.84 × 82° countersink ON THIS FACE", fontsize=9, pad=2)
     ax.text(PW / 2, -3.6, f"{PW:.2f} mm", ha="center", fontsize=8)
     ax.text(-4.2, PH / 2, f"{PH:.2f} mm", va="center", rotation=90, fontsize=8)
 
@@ -349,14 +358,14 @@ def render(side, solid, outline, cutouts, csk_xy, png_path):
         fontweight="bold",
     )
     ax2.plot([x0 - 8, x0 + 8], [0, 0], color="#1a1", lw=1.0, ls="--", zorder=0)
-    ax2.text(x0 - 7.8, -0.08, "outside face  (Z = 0)", fontsize=7, color="#161", va="top")
-    ax2.text(x0 - 7.8, THICK + 0.08, "inside face  (Z = 1.5)", fontsize=7, va="bottom")
+    ax2.text(x0 - 7.8, -0.08, "OUTSIDE face  (Z = 1.5, countersunk side)", fontsize=7, color="#161", va="top")
+    ax2.text(x0 - 7.8, THICK + 0.08, "INSIDE face  (Z = 0, plain Ø4.19 hole)", fontsize=7, va="bottom")
     ax2.set_xlim(x0 - 8.5, x0 + 8.5)
     ax2.set_ylim(-1.15, THICK + 0.9)
     ax2.set_aspect("equal")
     ax2.axis("off")
     ax2.set_title(
-        f"Section through lower-left Hammond hole  (X through {x0:.2f}, Y = {y0:.2f})  ·  "
+        f"Section through lower-left Hammond hole  (X through {x0:.2f}, Y = {y0:.2f}; drawn with the OUTSIDE face at the bottom)  ·  "
         f"cone fits in {THICK} mm stock  ({THICK - CONE_DEPTH:.2f} mm of straight hole remains)",
         fontsize=8,
         pad=1,
@@ -404,6 +413,7 @@ def build_one(side):
 
 
 def main():
+    print(f"Corner radius R{CORNER_R:g}")
     print(
         f"Countersink: Ø{CSK_HEAD} × {CSK_ANGLE:.0f}° on outside face, "
         f"Ø{CSK_THRU} through, cone depth {CONE_DEPTH:.3f} mm on {THICK} mm stock"

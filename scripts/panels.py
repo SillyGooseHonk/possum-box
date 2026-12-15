@@ -9,6 +9,15 @@ matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, Rectangle, FancyBboxPatch, Polygon
 D=(str(pathlib.Path(__file__).resolve().parent.parent) + '/'); OUT=D+'outputs/panels/'
 PW,PH=103.12,53.09
+# Corner radius of Hammond's end plate: measured from the vector outline in Hammond's official 1455N1201 drawing
+# (https://www.hammfg.com/files/parts/pdf/1455N1201.pdf, END PLATE view, no dimension is printed): 3.97 mm (1455N1201) / 4.01 mm (1455N1201BK) -> R4.0 mm.
+CORNER_R=4.0
+CSK_NOTE='COUNTERSINKS (4x 82deg x dia 5.84) ON THE OUTSIDE (ETCHED) FACE, AS VIEWED FROM OUTSIDE - THIS VIEW. NOT ON THE INSIDE FACE.'
+def rounded_outline_pts(w=None,h=None,r=None):
+    # LWPOLYLINE x,y,bulge points (CCW), 90 deg corner arcs: bulge = tan(90/4 deg)
+    import math as _m
+    w=PW if w is None else w; h=PH if h is None else h; r=CORNER_R if r is None else r; b=_m.tan(_m.radians(90)/4)
+    return [(r,0,0),(w-r,0,b),(w,r,0),(w,h-r,b),(w-r,h,0),(r,h,b),(0,h-r,0),(0,r,b)]
 CSK=[(4.06,3.81),(99.06,3.81),(4.06,49.28),(99.06,49.28)]   # existing Hammond csk screw holes (dia 4.19, csk 5.84x82)
 FLOOR=1.695; PCB_BOT=15.19; PCB_TOP=16.79                   # assumed (slot 9 from top, see notes)
 FX=lambda bx: bx+1.81                                       # front: board x -> panel x
@@ -54,9 +63,11 @@ def sector_pts(f,n=48):
     return pi+po, (a0+di,a1-di,a0+do,a1-do)
 def write_dxf(feats,name,title):
     doc=ezdxf.new('R2010',setup=True); doc.units=ezdxf.units.MM; msp=doc.modelspace()
-    for l,c in [('OUTLINE',7),('CUT',1),('EXISTING_HAMMOND',8),('TEXT',3),('REF',5)]: doc.layers.add(l,color=c)
-    msp.add_lwpolyline([(0,0),(PW,0),(PW,PH),(0,PH)],close=True,dxfattribs={'layer':'OUTLINE'})
-    for x,y in CSK: msp.add_circle((x,y),4.19/2,dxfattribs={'layer':'EXISTING_HAMMOND'})
+    for l,c in [('OUTLINE',7),('CUT',1),('EXISTING_HAMMOND',8),('TEXT',3),('REF',5),('NOTES_NO_CUT',3),('CSK_OUTSIDE_REF_NO_CUT',3)]: doc.layers.add(l,color=c)
+    msp.add_lwpolyline(rounded_outline_pts(),format='xyb',close=True,dxfattribs={'layer':'OUTLINE'})   # R4 corners like Hammond's plate
+    for x,y in CSK:
+        msp.add_circle((x,y),4.19/2,dxfattribs={'layer':'EXISTING_HAMMOND'})
+        msp.add_circle((x,y),5.84/2,dxfattribs={'layer':'CSK_OUTSIDE_REF_NO_CUT'})   # reference ring only: countersink opening on the OUTSIDE face
     msp.add_line((0,PCB_TOP),(PW,PCB_TOP),dxfattribs={'layer':'REF','linetype':'DASHED'})
     msp.add_line((0,FLOOR),(PW,FLOOR),dxfattribs={'layer':'REF','linetype':'DASHED'})
     for f in feats:
@@ -78,10 +89,12 @@ def write_dxf(feats,name,title):
                 msp.add_line((cx-r,y0),(cx-r,y1),dxfattribs={'layer':'CUT'}); msp.add_line((cx+r,y0),(cx+r,y1),dxfattribs={'layer':'CUT'})
                 msp.add_arc((cx,y1),r,0,180,dxfattribs={'layer':'CUT'}); msp.add_arc((cx,y0),r,180,360,dxfattribs={'layer':'CUT'})
     msp.add_text(title+' - OUTSIDE FACE VIEW - origin lower-left - mm - DRAFT',height=2.0,dxfattribs={'layer':'TEXT'}).set_placement((0,PH+3))
+    msp.add_text(CSK_NOTE,height=1.6,dxfattribs={'layer':'NOTES_NO_CUT'}).set_placement((0,PH+7))
+    msp.add_text('CORNERS: R4.0 mm ON ALL FOUR CORNERS (OUTLINE layer). LAYERS NOTES_NO_CUT / CSK_OUTSIDE_REF_NO_CUT / REF / TEXT ARE NOT CUT GEOMETRY.',height=1.6,dxfattribs={'layer':'NOTES_NO_CUT'}).set_placement((0,PH+10))
     doc.saveas(OUT+name+'.dxf')
 
 def draw_panel(ax,feats,title,labels=True,dims=True):
-    ax.add_patch(Rectangle((0,0),PW,PH,fc='#d9dde2',ec='k',lw=1.2))
+    ax.add_patch(FancyBboxPatch((CORNER_R,CORNER_R),PW-2*CORNER_R,PH-2*CORNER_R,boxstyle=f'round,pad={CORNER_R}',fc='#d9dde2',ec='k',lw=1.2))
     for x,y in CSK:
         ax.add_patch(Circle((x,y),5.84/2,fc='none',ec='#777',lw=0.6,ls='--')); ax.add_patch(Circle((x,y),4.19/2,fc='white',ec='#555',lw=0.8))
     ax.plot([0,PW],[PCB_TOP,PCB_TOP],ls='--',lw=0.6,color='#2a7'); ax.plot([0,PW],[PCB_BOT,PCB_BOT],ls='--',lw=0.6,color='#2a7')
@@ -127,11 +140,11 @@ def pdf(feats,name,title,notes):
     fig.text(0.56,0.88,'\n'.join(notes),fontsize=7,va='top',family='monospace')
     fig.savefig(OUT+name+'.pdf'); plt.close(fig)
 
-fnotes=['Existing Hammond end-plate: 103.12 x 53.09 x 1.5 Al,','  4x dia 4.19 csk holes (grey) - do not modify.',
+fnotes=['Existing Hammond end-plate: 103.12 x 53.09 x 1.5 Al,','  corners R4.0 (Hammond drawing), 4x dia 4.19 holes (grey).','CSK 82deg x dia 5.84 (dashed) ON THE OUTSIDE FACE = this view.',
  'Red = cut. Blue + = centre mark for hand drilling.','PCB/floor lines are reference only (assumed slot 9 from top).',
  'Verify LED/USB/switch heights against the assembled PCB','  before cutting (tolerance stack ~ +-0.6 mm).',
  'Fan: 40x40x10 mm 5 V 4-wire PWM, blowing IN.','  Fan screws M3 x 16 through panel + guard.']
-rnotes=['Existing Hammond end-plate: 103.12 x 53.09 x 1.5 Al.','6x RP-SMA female bulkhead (1/4-36), 6.5 mm holes,',
+rnotes=['Existing Hammond end-plate: 103.12 x 53.09 x 1.5 Al, corners R4.0.','CSK 82deg x dia 5.84 (dashed) ON THE OUTSIDE FACE = this view.','6x RP-SMA female bulkhead (1/4-36), 6.5 mm holes,',
  '  ONE row, 16 mm pitch, 33 mm above inner floor, so','  antennas can be bent 90 deg upward without clashing.',
  '  8 mm hex nut (9.2 across corners): 6.8 mm gap; use','  an 8 mm nut driver / deep socket (no open wrench).',
  '48x exhaust slots 2.5 x 7 (two bands, 3.5 mm pitch).',

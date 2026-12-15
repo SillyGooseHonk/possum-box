@@ -72,7 +72,8 @@ Choose through-hole assembly, or leave these parts off and solder them yourself.
 
 - **Case:** Hammond **1455N1201BK**, black extruded aluminium, 120 x 103 x 53 mm, with slots for a 100 mm wide PCB. The PCB is intended for the 9th slot from the top (4th from the bottom). The floor-to-PCB height is assumed to be about 13.5 mm from the drawing and should be checked on a real case.
 - **Panels:** 5052 aluminium, 103.12 x 53.09 x 1.5 mm, black anodized. Coordinates are in mm from the lower-left corner, viewed from the outside.
-  - Four corner holes: 4.19 mm through, with an 82 degree x 5.84 mm countersink on the **outside face only**. 90 degrees is acceptable. If countersinks aren't possible, use plain holes.
+  - **Corners: R4.0 mm on all four corners** (the panel sits in a plastic end bezel and the extrusion has rounded corners, so square corners do not fit and stick out). R4.0 is measured from the vector outline of the end plate in Hammond's official drawing ([1455N1201.pdf](https://www.hammfg.com/files/parts/pdf/1455N1201.pdf), END PLATE view; the drawing prints no radius): 3.97 mm on 1455N1201 and 4.01 mm on 1455N1201BK.
+  - Four corner holes: 4.19 mm through (Hammond: 0.165 in thru), with an **82 degree x 5.84 mm countersink (Hammond: 0.230 in x 82 deg) on the OUTSIDE face only**, i.e. the face you see from outside, the same face that carries the laser etch. The inside face gets plain holes. 90 degrees is acceptable. If countersinks aren't possible, use plain holes.
   - Anodize black first, then laser-mark, so the etch comes out bright silver on black. Cut the countersinks before anodizing.
 - **Front panel:**
   - Fan guard: 19 mm hub, annular opening out to 38 mm, 4 spokes. Four 3.4 mm fan screw holes.
@@ -80,16 +81,42 @@ Choose through-hole assembly, or leave these parts off and solder them yourself.
   - Laser etch: the possum family (etch v9), 47.00 x 27.36 mm with its lower-left at (47.75, 23.73), plus "POSSUM BOX" in Russo One below the LEDs.
 - **Rear panel:** six 6.5 mm RP-SMA holes in one row at 16 mm pitch, two bands of exhaust slots, and 12 battery-level exhaust slots. Seen from outside, left to right, the antennas are ANT 3, 6, 2, 5, 1, 4.
 
+### 4a. Ordering checklist for the end panels (lessons from the first batch)
+
+The first JLCCNC batch of these panels came back with **square corners** (the files had square corners) and with the **countersinks on the inside face** instead of the outside face. Cause: the early STEP files had the outside face at Z = 0 with +Z pointing into the case. That made the 3D model a mirror image of the outside-view DXFs, so the normal CAD top view showed the inside face, and the DXFs carry no countersink information at all. Both are fixed in the files here, but fabs work from what you tell them, so:
+
+1. **Say it in words** in the order notes / upload comment, and again in any email: "4 corner holes dia 4.19 with 82 deg x dia 5.84 countersink on the OUTSIDE (laser-marked) face only. Inside face: plain holes. All four outline corners R4.0 mm."
+2. **Rounded corners:** use the DXF/STEP from this repo (R4.0 already in OUTLINE). Check the fab's drawing shows rounded corners before approving.
+3. **Cut-entry face:** ask, if they can, to cut from the INSIDE face so the cleaner exit edge ends up on the outside face. (On the first batch the slightly rougher cut-entry edge was on the outside face.) This is a request, not a guarantee.
+4. **Design confirmation:** when the fab sends its confirmation drawing or 3D preview, check three things before approving: (a) the corners are rounded, (b) the countersinks are on the same face as the etch, as seen from outside, (c) viewed from outside, the rear panel has the short bottom row of battery slots on the LEFT (ANT 3, 6, 2, 5, 1, 4 left to right). If you cannot tell from their preview, ask them to confirm in writing.
+5. **Anodize and etch:** anodize black first, cut the countersinks before anodizing, then laser-mark the etch on the outside face only.
+6. **When the parts arrive:** hold a stock Hammond panel next to yours (countersinks on its outside face, rounded corners) and compare.
+
+### 4b. Screws and hardware per build (end panels and fan)
+
+Hammond's drawing for the 1455N1201 (END PLATE view) specifies 4 x dia 0.165 in thru with 0.230 in x 82 deg countersinks, and its note says the case ships with **#6 Taptight (Taptite) screws**. Hammond's spec sheet for the replacement pack describes them as **#6-32 x 0.375 in (9.53 mm) Taptite tri-lobular thread, #1 Phillips flat head, 82 deg, head dia 5.38 mm**: [1455MS100](https://www.hammfg.com/files/parts/pdf/1455MS100.pdf) (clear zinc) and [1455MS100BK](https://www.hammfg.com/files/parts/pdf/1455MS100BK.pdf) (black zinc, 100 per pack). Hammond does not publish the screw-port bore diameter.
+
+| Item | Qty per build | Spec |
+|---|---|---|
+| Panel corner screws, stock (included with the case) | 8 (4 per panel) | #6-32 x 3/8 in (9.5 mm) Taptite, flat head 82 deg. Black version sold as Hammond 1455MS100BK. |
+| **Panel corner screws, black button head (optional look)** | **8 (buy 10)** | **#6-32 x 3/8 in (9.5 mm) black-oxide button head (hex socket), thread-forming (Taptite-type) preferred.** 3/8 in under the head leaves the same 8 mm of thread past the 1.5 mm panel as the stock flat-head screw. |
+| Fan screws | 4 (8 with a second fan) | M3 x 16 mm black button head, through the 3.4 mm panel holes and the 10 mm fan (panel 1.5 + fan 10 + about 4.5 mm for a nut). Check against the screws in your fan pack. |
+| M3 nuts for the fan screws | 4 (8 with a second fan), if the fan holes are not threaded | M3 hex nut, black. |
+
+Notes on the black button-head corner screws:
+- The ports in the extrusion are made for Taptite thread-forming screws. A normal #6-32 machine screw works after a stock Taptite screw (or a #6-32 tap) has formed the thread once; do not force a machine screw into a virgin port.
+- Button heads do not sit in the 82 degree countersink the way the stock flat heads do. A #6 button head is roughly 5.7 to 6.6 mm across depending on the maker, versus the 5.84 mm countersink opening, so it rests on the rim. If your screw head is narrower than 5.84 mm, add a small black #6 flat washer. If you only ever use button heads, you can order plain 4.19 mm corner holes instead; the countersinks are only needed for the stock flat-head screws.
+
 Panel files in `fabrication/panels/`:
 
 | File | Use |
 |---|---|
 | `front_panel_laser_mark_outline_only_with_text_B_russo_one.dxf` | Front laser mark. Closed outlines on layer LASER_MARK (65 critter + 14 text contours), filled even-odd. Layer OUTLINE is reference only and must **not** be engraved. |
 | `front_panel_filled_preview_B_russo_one.pdf` | Shows the intended filled laser-mark result. |
-| `front_panel_cut_mm.dxf` | Front panel cuts (OUTLINE + CUT layers). |
-| `rear_panel_cut_mm.dxf` | Rear panel cuts (OUTLINE + CUT layers). |
-| `front_panel.step`, `rear_panel.step` | 3D panel models with outside-face countersinks. The etch is not included. |
-| `front_panel.pdf`, `rear_panel.pdf` | Dimensioned panel drawings with feature tables. |
+| `front_panel_cut_mm.dxf` | Front panel cuts (OUTLINE with R4 corners + CUT layers). Layer NOTES_NO_CUT is text only. |
+| `rear_panel_cut_mm.dxf` | Rear panel cuts (OUTLINE with R4 corners + CUT layers). Layer NOTES_NO_CUT is text only. |
+| `front_panel.step`, `rear_panel.step` | 3D panel models with R4 corners and outside-face countersinks. **Z = 1.5 mm is the OUTSIDE face and +Z points out of the case, so the standard CAD top view is the outside view and matches the DXFs.** The etch is not included. |
+| `front_panel.pdf`, `rear_panel.pdf` | Dimensioned panel drawings with feature tables (outside view, R4 corners, countersink rings on the outside face). |
 
 ## 5. Fan controller firmware
 
