@@ -13,7 +13,7 @@ FRONT_IN=120.85; REAR_IN=-2.35; X_IN0,X_IN1=-0.25,99.75; WALL=1.6; PLATE=1.5
 outline=[(0,0),(14,0),(14,-1.8),(24,-1.8),(24,0),(75.5,0),(75.5,-1.8),(85.5,-1.8),(85.5,0),(99.5,0),(99.5,118.5),(97.8,118.5),(97.8,120.3),(46.5,120.3),(46.5,109.5),(3.5,109.5),(3.5,118.5),(0,118.5)]
 CX=[19.75,49.75,79.75]; CYT=22.6; CYB=55.8
 BAT=(49.75-45,-1.0,90,104.5)
-SMA_BX={3:89.75,6:73.75,2:57.75,5:41.75,1:25.75,4:9.75}   # board x of each RP-SMA (single row, 16 mm pitch)     # x0,y0,w,l  (90 x 104.5 envelope, behind the fan)
+SMA_BX={3:93.50,6:76.00,2:58.50,5:41.00,1:23.50,4:6.00}   # board x of each RP-SMA (single row, 17.5 mm pitch since 2026-12-16; was 16 mm: 89.75..9.75)     # x0,y0,w,l  (90 x 104.5 envelope, behind the fan)
 def dimh(ax,x0,x1,y,t,fs=7,c='#222'):
     ax.annotate('',xy=(x0,y),xytext=(x1,y),arrowprops=dict(arrowstyle='<->',lw=0.6,color=c)); ax.text((x0+x1)/2,y+1.0,t,ha='center',fontsize=fs,color=c)
 def dimv(ax,x,y0,y1,t,fs=7,c='#222'):
@@ -40,13 +40,13 @@ for m in range(6):
     ax.add_patch(mpatches.PathPatch(Path(verts,[Path.MOVETO,Path.CURVE4,Path.CURVE4,Path.CURVE4]),fc='none',ec='#d33',lw=1.3))
 for n_,bx in SMA_BX.items():
     ax.add_patch(Rectangle((bx-3.2,REAR_IN-PLATE-6.5),6.4,17.5,fc='#c9a227',ec='k',lw=0.5)); ax.text(bx,REAR_IN-PLATE-8.0,f'ANT{n_}',fontsize=5.5,ha='center')
-dimh(ax,SMA_BX[1],SMA_BX[2],12.5,'16',fs=6)
+dimh(ax,SMA_BX[1],SMA_BX[2],12.5,'17.5',fs=6)
 BV0,BV1=49.75+(51.56-53.81)-1.0,49.75+(51.56-9.81)+1.0     # board x span of the battery-level rear slots (47.5..93.5)
 ax.add_patch(Rectangle((BV0,REAR_IN-PLATE),BV1-BV0,PLATE,fc='none',ec='#c33',lw=1.6,ls='--'))
 ax.text((BV0+BV1)/2,REAR_IN-PLATE-2.0,'low battery exhaust slots (below PCB)',fontsize=6,ha='center',color='#c33')
 ax.add_patch(mpatches.FancyArrowPatch((25,FRONT_IN-11),((BV0+BV1)/2+5,REAR_IN+1),connectionstyle='arc3,rad=-0.15',arrowstyle='-|>,head_length=6,head_width=3',lw=2.2,color='#36c',ls='--',alpha=0.8))
 ax.text(56,40,'air under PCB:\nfan (front-left) -> over LiPo ->\nrear-right low slots (diagonal sweep)',fontsize=7,color='#36c',ha='left',rotation=0,bbox=dict(fc='w',ec='none',alpha=0.7))
-ax.text(99,8.5,'U.FL->RP-SMA pigtails: 100 mm (XIAO 1-3),\n150 mm (XIAO 4-6); single row, 16 mm pitch',fontsize=6.5,color='#d33',ha='right')
+ax.text(99,8.5,'U.FL->RP-SMA pigtails: 100 mm (XIAO 1-3),\n150 mm (XIAO 4-6); single row, 17.5 mm pitch',fontsize=6.5,color='#d33',ha='right')
 ax.add_patch(Rectangle((5,FRONT_IN-10),40,10,fc='#7aa6e8',ec='k',lw=0.8)); ax.text(25,FRONT_IN-5,'40x40x10 FAN (intake)',ha='center',va='center',fontsize=7)
 ax.add_patch(Rectangle((38.8,89.8),7.4,11.5,fc='#f2f2f2',ec='k',lw=0.5,alpha=0.95)); ax.text(42.5,103.8,'JST-XH J2',fontsize=6,ha='center')
 ax.add_patch(Rectangle((88.0,113.5),8.2,7.4,fc='#aaa',ec='k',lw=0.5)); ax.text(92.1,111.8,'USB-C',fontsize=6,ha='center',color='w')

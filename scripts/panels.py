@@ -41,10 +41,10 @@ for x,n in zip(LEDX,LEDN): front.append(('circle',FX(x),PCB_TOP+0.7,2.5,f'LED {n
 front.append(('ob',FX(78.6),PCB_TOP+1.8,11.5,6.5,'ON/OFF slide-switch opening 11.5 x 6.5 obround, same as USB-C (was 7.5 x 3.2 lever slot until 2026-12-16)'))
 front.append(('ob',FX(92.1),PCB_TOP+1.6,11.5,6.5,'USB-C cutout 11.5 x 6.5 obround (plug overmold clearance; bezel window edge at X 100.11)'))
 rear=[]
-SMA=[]; SMA_PITCH=16.0; SMA_Y=FLOOR+33.0
+SMA=[]; SMA_PITCH=17.5; SMA_Y=FLOOR+33.0   # 2026-12-16: pitch 16.0 -> 17.5 mm (Option A, user choice), still centred at X 51.56
 for i in range(6):
     x=51.56+SMA_PITCH*(i-2.5); SMA.append((x,SMA_Y))
-    rear.append(('circle',x,SMA_Y,6.5,'RP-SMA bulkhead dia 6.5 (1/4-36 UNS), single row, 16 mm pitch'))
+    rear.append(('circle',x,SMA_Y,6.5,'RP-SMA bulkhead dia 6.5 (1/4-36 UNS), single row, 17.5 mm pitch'))
 VX=[9.81+3.5*k for k in range(24)]
 for x in VX: rear.append(('ob',x,45.0,2.5,7.0,'exhaust slot 2.5 x 7 (upper band)'))
 for x in VX: rear.append(('ob',x,24.6,2.5,7.0,'exhaust slot 2.5 x 7 (lower band)'))
@@ -146,8 +146,8 @@ fnotes=['Existing Hammond end-plate: 103.12 x 53.09 x 1.5 Al,','  corners R4.0 (
  'Verify LED/USB/switch heights against the assembled PCB','  before cutting (tolerance stack ~ +-0.6 mm).',
  'Fan: 40x40x10 mm 5 V 4-wire PWM, blowing IN.','  Fan screws M3 x 16 through panel + guard.']
 rnotes=['Existing Hammond end-plate: 103.12 x 53.09 x 1.5 Al, corners R4.0.','CSK 82deg x dia 5.84 (dashed) ON THE OUTSIDE FACE = this view.','6x RP-SMA female bulkhead (1/4-36), 6.5 mm holes,',
- '  ONE row, 16 mm pitch, 33 mm above inner floor, so','  antennas can be bent 90 deg upward without clashing.',
- '  8 mm hex nut (9.2 across corners): 6.8 mm gap; use','  an 8 mm nut driver / deep socket (no open wrench).',
+ '  ONE row, 17.5 mm pitch, 33 mm above inner floor, so','  antennas can be bent 90 deg upward without clashing.',
+ '  8 mm hex nut (9.2 across corners): 8.3 mm gap; use','  an 8 mm nut driver / deep socket (no open wrench).',
  '48x exhaust slots 2.5 x 7 (two bands, 3.5 mm pitch).',
  '12x battery exhaust slots 2.0 x 9.0 (R1 ends), 4 mm pitch,',
  '  X 9.81..53.81, Y 4.1..13.1: below PCB (15.19), above',
@@ -179,14 +179,14 @@ def rear_extra(ax):
         ax.add_patch(Polygon([(x+4.62*math.cos(math.radians(30+60*k)),y+4.62*math.sin(math.radians(30+60*k))) for k in range(6)],closed=True,fc='none',ec='#999',lw=0.5,ls=':'))
         ax.text(x,y-6.6,f'ANT {ANTMAP[i]}',ha='center',fontsize=6)
     dim_h(ax,0,SMA[0][0],-4,f'{SMA[0][0]:.2f}')
-    for i in range(5): dim_h(ax,SMA[i][0],SMA[i+1][0],-8,'16.00')
+    for i in range(5): dim_h(ax,SMA[i][0],SMA[i+1][0],-8,f'{SMA_PITCH:.2f}')
     dim_v(ax,-3,0,SMA[0][1],f'{SMA[0][1]:.2f}'); dim_v(ax,-8,0,45.0,'45.0 upper vents'); dim_v(ax,PW+6,0,24.6,'24.6 lower vents')
     dim_v(ax,PW+11,0,BSLOT_Y,f'{BSLOT_Y} batt. slots'); dim_v(ax,-12,BSLOT_Y-BSLOT_H/2,BSLOT_Y+BSLOT_H/2,'9.0',fs=5.5)
     dim_h(ax,BVX[0]-1,BVX[-1]+1,-11.5,f'battery exhaust: {BSLOT_N} slots 2.0 x 9.0 @ 4.0 (X {BVX[0]:.2f}..{BVX[-1]:.2f}), span {BVX[-1]-BVX[0]+BSLOT_W:.1f}',fs=6)
     ax.add_patch(Rectangle((0.3,FLOOR+1.0),PW-0.6,10.0,fc='none',ec='#c90',lw=0.7,ls='--'))
     ax.text(PW-1,FLOOR+6,'LiPo behind panel',fontsize=5.5,color='#a70',ha='right',va='center')
     ax.text(BVX[-1]+3,BSLOT_Y,'<- opposite the\n   front fan',fontsize=5.5,va='center',color='#c33')
-    ax.text(PW/2,PH+3,'single row 6x RP-SMA dia 6.5 @ 16 mm (8 mm hex nuts shown dotted)  |  vents 2.5 x 7 @ 3.5 mm  |  battery vents 2 x 9 @ 4 mm  |  ANT n -> XIAO n',ha='center',fontsize=6.5)
+    ax.text(PW/2,PH+3,'single row 6x RP-SMA dia 6.5 @ 17.5 mm (8 mm hex nuts shown dotted)  |  vents 2.5 x 7 @ 3.5 mm  |  battery vents 2 x 9 @ 4 mm  |  ANT n -> XIAO n',ha='center',fontsize=6.5)
 face_png(front,'front_panel_face.png','FRONT panel face (outside view) - Hammond 1455N1201 - rev E DRAFT',front_extra)
 face_png(rear,'rear_panel_face.png','REAR panel face (outside view) - 6x RP-SMA + exhaust - rev E DRAFT',rear_extra)
 print('panels done')

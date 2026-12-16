@@ -79,7 +79,7 @@ Choose through-hole assembly, or leave these parts off and solder them yourself.
   - Fan guard: 19 mm hub, annular opening out to 38 mm, 4 spokes. Four 3.4 mm fan screw holes.
   - Six 2.5 mm LED holes, a switch slot and a USB-C opening.
   - Laser etch: the possum family (etch v9), 47.00 x 27.36 mm with its lower-left at (47.75, 23.73), plus "POSSUM BOX" in Russo One below the LEDs.
-- **Rear panel:** six 6.5 mm RP-SMA holes in one row at 16 mm pitch, two bands of exhaust slots, and 12 battery-level exhaust slots. Seen from outside, left to right, the antennas are ANT 3, 6, 2, 5, 1, 4.
+- **Rear panel:** six 6.5 mm RP-SMA holes in one row at 17.5 mm pitch (changed from 16 mm on 2026-12-16), two bands of exhaust slots, and 12 battery-level exhaust slots. Seen from outside, left to right, the antennas are ANT 3, 6, 2, 5, 1, 4.
 
 ### 4a. Ordering checklist for the end panels (lessons from the first batch)
 
@@ -136,3 +136,9 @@ Panel files in `fabrication/panels/`:
 ### 4c. Front-panel switch opening enlarged (2026-12-16, not ordered)
 
 On the first built unit the front panel opening for the ON/OFF slide switch was too small, and it had to be opened up by hand. The switch opening is now the same size and shape as the USB-C opening: an **11.5 x 6.5 mm obround** (it was a 7.5 x 3.2 mm slot), at the same centre. The switch lever is 6.5 mm wide with 2.4 mm of travel and about 4 mm tall, so it now passes through with room to slide. The updated files are `front_panel_cut_mm.dxf`, `front_panel_laser_mark_outline_only_with_text_B_russo_one.dxf` (cut reference only changed; the laser-mark art is untouched), `front_panel.step` and `front_panel.pdf`. Panels made before this date have the smaller switch slot. The R4.0 corners, outside-face countersinks and the checklist in 4a are unchanged.
+
+### Rear-panel RP-SMA holes spread to 17.5 mm pitch (2026-12-16, not ordered)
+
+The six rear-panel RP-SMA holes (dia 6.5 mm, same row height) are now at an even **17.5 mm pitch**, centred on the panel: X 7.81, 25.31, 42.81, 60.31, 77.81 and 95.31 mm (they were at 16 mm pitch, X 11.56 to 91.56). Seen from outside, left to right, the antenna order is unchanged: ANT 3, 6, 2, 5, 1, 4. The outer holes stay clear of the panel edge, the corner screw holes and the vent slots, and neighbouring nuts have about 8.3 mm between them. The updated files are `rear_panel_cut_mm.dxf`, `rear_panel.step` and `rear_panel.pdf`.
+
+The front-panel preview images (`front_panel_filled_preview_B_russo_one.png/.pdf`, `front_panel_preview_brushed_B_russo_one.png`, `images/front_panel_brushed_russo_one.png`) were re-rendered so they show the enlarged switch opening. The laser-mark art in them is unchanged.
