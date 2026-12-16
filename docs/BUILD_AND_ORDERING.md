@@ -132,3 +132,7 @@ Panel files in `fabrication/panels/`:
 `scripts/` holds the Python scripts used to generate the schematic and board, trace and place the art, draw the panels, and make the JLCPCB BOM/CPL.
 - In this copy, the hard-coded project paths were changed to paths relative to the repository.
 - Several scripts expect intermediate folders that are not included here, such as `build/`, the earlier `art/v*` folders and the EasyEDA audit cache. They are included for reference.
+
+### 4c. Front-panel switch opening enlarged (2026-12-16, not ordered)
+
+On the first built unit the front panel opening for the ON/OFF slide switch was too small, and it had to be opened up by hand. The switch opening is now the same size and shape as the USB-C opening: an **11.5 x 6.5 mm obround** (it was a 7.5 x 3.2 mm slot), at the same centre. The switch lever is 6.5 mm wide with 2.4 mm of travel and about 4 mm tall, so it now passes through with room to slide. The updated files are `front_panel_cut_mm.dxf`, `front_panel_laser_mark_outline_only_with_text_B_russo_one.dxf` (cut reference only changed; the laser-mark art is untouched), `front_panel.step` and `front_panel.pdf`. Panels made before this date have the smaller switch slot. The R4.0 corners, outside-face countersinks and the checklist in 4a are unchanged.

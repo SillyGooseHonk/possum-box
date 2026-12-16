@@ -37,7 +37,8 @@ for dx in (-16,16):
     for dy in (-16,16): front.append(('circle',fcx+dx,fcy+dy,3.4,'fan screw dia 3.4 (M3), 32 mm pitch'))
 LEDX=[48.85+3.9*i for i in range(6)]; LEDN=['25% G','50% G','75% G','100% G','CHG O','PWR R']
 for x,n in zip(LEDX,LEDN): front.append(('circle',FX(x),PCB_TOP+0.7,2.5,f'LED {n} dia 2.5 (side-view LED / light pipe)'))
-front.append(('ob',FX(78.6),PCB_TOP+1.8,7.5,3.2,'ON/OFF slide-switch lever slot 7.5 x 3.2'))
+# 2026-12-16: switch opening enlarged from 7.5 x 3.2 to match the USB-C cutout (11.5 x 6.5 obround); the SS-12D11G5R lever is 6.5 wide + 2.4 travel, ~4.2 tall, and did not pass the 7.5 x 3.2 slot.
+front.append(('ob',FX(78.6),PCB_TOP+1.8,11.5,6.5,'ON/OFF slide-switch opening 11.5 x 6.5 obround, same as USB-C (was 7.5 x 3.2 lever slot until 2026-12-16)'))
 front.append(('ob',FX(92.1),PCB_TOP+1.6,11.5,6.5,'USB-C cutout 11.5 x 6.5 obround (plug overmold clearance; bezel window edge at X 100.11)'))
 rear=[]
 SMA=[]; SMA_PITCH=16.0; SMA_Y=FLOOR+33.0
